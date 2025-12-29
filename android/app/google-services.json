@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "444205830112",
+    "project_id": "macroscope-354d5",
+    "storage_bucket": "macroscope-354d5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:444205830112:android:c75934a0c0e2ecc0b92585",
+        "android_client_info": {
+          "package_name": "com.shahnawaz.macroscope"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "444205830112-3hkhjbo45ndj9g9rnp72sipcrfa399i5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD3PCh6qB0kcg9ICpfmDCCirCZyirf6n08"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "444205830112-3hkhjbo45ndj9g9rnp72sipcrfa399i5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
