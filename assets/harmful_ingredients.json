@@ -1,0 +1,465 @@
+[
+  {
+    "id": "E924A",
+    "display_name": "Potassium Bromate",
+    "aliases": [
+      "E924a - Potassium bromate"
+    ],
+    "risk_level": "RED",
+    "banned_in": [
+      "EU",
+      "China",
+      "Canada",
+      "UK",
+      "Brazil"
+    ],
+    "health_concerns": "Known Carcinogen (Group 2B). Often illegally used in Indian bread (Pav/Bun) as a dough conditioner."
+  },
+  {
+    "id": "E905A",
+    "display_name": "Mineral Oil",
+    "aliases": [
+      "E905a - mineral oil"
+    ],
+    "risk_level": "YELLOW",
+    "banned_in": [],
+    "health_concerns": "Laxative effect. Prevents vitamin absorption."
+  },
+  {
+    "id": "E476",
+    "display_name": "Polyglycerol Polyricinoleate (PGPR)",
+    "aliases": [
+      "E476 - Polyglycerol polyricinoleate"
+    ],
+    "risk_level": "YELLOW",
+    "banned_in": [],
+    "health_concerns": "Liver enlargement in animal studies."
+  },
+  {
+    "id": "E512",
+    "display_name": "Stannous Chloride",
+    "aliases": [
+      "E512 - Stannous chloride"
+    ],
+    "risk_level": "YELLOW",
+    "banned_in": [],
+    "health_concerns": "Nausea/Vomiting in high doses. Canned food."
+  },
+  {
+    "id": "E621",
+    "display_name": "Monosodium Glutamate (MSG)",
+    "aliases": [
+      "E621 - Monosodium glutamate"
+    ],
+    "risk_level": "YELLOW",
+    "banned_in": [],
+    "health_concerns": "Excitotoxin. Headaches, nausea ('Chinese Restaurant Syndrome')."
+  },
+  {
+    "id": "E443",
+    "display_name": "Brominated Vegetable Oil (BVO)",
+    "aliases": [
+      "E443 - Brominated vegetable oil"
+    ],
+    "risk_level": "RED",
+    "banned_in": [
+      "EU",
+      "Japan"
+    ],
+    "health_concerns": "Neurological harm. Build up in body fat."
+  },
+  {
+    "id": "E150C",
+    "display_name": "Ammonia Caramel",
+    "aliases": [
+      "E150c - Ammonia caramel"
+    ],
+    "risk_level": "ORANGE",
+    "banned_in": [
+      "California (Warning req)"
+    ],
+    "health_concerns": "Contains 4-MEI (Carcinogen). Common in colas."
+  },
+  {
+    "id": "E122",
+    "display_name": "Azorubine (Carmoisine)",
+    "aliases": [
+      "E122 - Azorubine"
+    ],
+    "risk_level": "ORANGE",
+    "banned_in": [
+      "USA",
+      "Canada",
+      "Japan",
+      "Sweden"
+    ],
+    "health_concerns": "Hyperactivity. Highly allergenic."
+  },
+  {
+    "id": "E124",
+    "display_name": "Ponceau 4R (Cochineal Red A)",
+    "aliases": [
+      "E124 - Ponceau 4r"
+    ],
+    "risk_level": "ORANGE",
+    "banned_in": [
+      "USA",
+      "Norway"
+    ],
+    "health_concerns": "Hyperactivity. Banned in USA."
+  },
+  {
+    "id": "E211",
+    "display_name": "Sodium Benzoate",
+    "aliases": [
+      "E211 - Sodium benzoate"
+    ],
+    "risk_level": "RED",
+    "banned_in": [],
+    "health_concerns": "When mixed with Vitamin C (Ascorbic Acid) in sodas, it forms BENZENE (Class 1 Carcinogen)."
+  },
+  {
+    "id": "E127",
+    "display_name": "Erythrosine (Red 3)",
+    "aliases": [
+      "E127 - Erythrosine"
+    ],
+    "risk_level": "ORANGE",
+    "banned_in": [
+      "USA (Cosmetics)",
+      "Norway"
+    ],
+    "health_concerns": "Thyroid tumor risk. Banned in cosmetics in US."
+  },
+  {
+    "id": "E150D",
+    "display_name": "Sulphite Ammonia Caramel",
+    "aliases": [
+      "E150d - Sulphite ammonia caramel"
+    ],
+    "risk_level": "ORANGE",
+    "banned_in": [
+      "California (Warning req)"
+    ],
+    "health_concerns": "Contains 4-MEI (Carcinogen). Common in colas."
+  },
+  {
+    "id": "E220",
+    "display_name": "Sulfur Dioxide",
+    "aliases": [
+      "E220 - Sulphur dioxide"
+    ],
+    "risk_level": "YELLOW",
+    "banned_in": [],
+    "health_concerns": "Destroys Vitamin B1. Dangerous for asthmatics."
+  },
+  {
+    "id": "E954",
+    "display_name": "Saccharin",
+    "aliases": [
+      "E954 - saccharin and its salts"
+    ],
+    "risk_level": "YELLOW",
+    "banned_in": [
+      "Canada (Restricted)"
+    ],
+    "health_concerns": "Bladder cancer link in rats (debated)."
+  },
+  {
+    "id": "E123",
+    "display_name": "Amaranth",
+    "aliases": [
+      "E123 - Amaranth"
+    ],
+    "risk_level": "RED",
+    "banned_in": [
+      "USA",
+      "Russia",
+      "Norway"
+    ],
+    "health_concerns": "Carcinogen suspect. Highly restricted."
+  },
+  {
+    "id": "E142",
+    "display_name": "Green S",
+    "aliases": [
+      "E142 - Green s"
+    ],
+    "risk_level": "YELLOW",
+    "banned_in": [
+      "USA",
+      "Canada",
+      "Japan"
+    ],
+    "health_concerns": "Banned in US/Canada. Allergen."
+  },
+  {
+    "id": "E385",
+    "display_name": "EDTA (Calcium Disodium)",
+    "aliases": [
+      "E385 - Calcium disodium ethylenediaminetetraacetate"
+    ],
+    "risk_level": "YELLOW",
+    "banned_in": [
+      "Australia"
+    ],
+    "health_concerns": "Mineral depletion. Kidney damage at high doses."
+  },
+  {
+    "id": "E952",
+    "display_name": "Cyclamate",
+    "aliases": [
+      "E952 - Cyclamic acid and its Na and Ca salts"
+    ],
+    "risk_level": "YELLOW",
+    "banned_in": [
+      "USA"
+    ],
+    "health_concerns": "Banned in USA since 1969 due to bladder cancer links."
+  },
+  {
+    "id": "E927A",
+    "display_name": "Azodicarbonamide (ADA)",
+    "aliases": [
+      "E927a - Azodicarbonamide"
+    ],
+    "risk_level": "RED",
+    "banned_in": [
+      "EU",
+      "Australia"
+    ],
+    "health_concerns": "Respiratory issues (asthma). Used in yoga mats and shoe soles."
+  },
+  {
+    "id": "E171",
+    "display_name": "Titanium Dioxide",
+    "aliases": [
+      "E171 - Titanium dioxide"
+    ],
+    "risk_level": "RED",
+    "banned_in": [
+      "EU (France)"
+    ],
+    "health_concerns": "Genotoxic (damages DNA). Common in whitening candies and chewing gum."
+  },
+  {
+    "id": "E951",
+    "display_name": "Aspartame",
+    "aliases": [
+      "E951 - Aspartame"
+    ],
+    "risk_level": "YELLOW",
+    "banned_in": [],
+    "health_concerns": "Controversial. Headaches, potential carcinogen debate."
+  },
+  {
+    "id": "E320",
+    "display_name": "BHA (Butylated Hydroxyanisole)",
+    "aliases": [
+      "E320 - Butylated hydroxyanisole (bha)"
+    ],
+    "risk_level": "RED",
+    "banned_in": [
+      "EU (Restricted)",
+      "Japan"
+    ],
+    "health_concerns": "Possible Carcinogen. Endocrine disruptor."
+  },
+  {
+    "id": "E132",
+    "display_name": "Indigo Carmine (Blue 2)",
+    "aliases": [
+      "E132 - Indigotine"
+    ],
+    "risk_level": "YELLOW",
+    "banned_in": [
+      "Norway"
+    ],
+    "health_concerns": "Brain tumor risk in rats."
+  },
+  {
+    "id": "E214",
+    "display_name": "Ethylparaben",
+    "aliases": [
+      "E214 - Ethyl p-hydroxybenzoate"
+    ],
+    "risk_level": "RED",
+    "banned_in": [
+      "France",
+      "Australia"
+    ],
+    "health_concerns": "Strong allergen. Endocrine disruptor."
+  },
+  {
+    "id": "E310",
+    "display_name": "Propyl Gallate",
+    "aliases": [
+      "E310 - Propyl gallate"
+    ],
+    "risk_level": "ORANGE",
+    "banned_in": [],
+    "health_concerns": "Linked to cancer in studies. Hormone disruptor."
+  },
+  {
+    "id": "E407",
+    "display_name": "Carrageenan",
+    "aliases": [
+      "E407 - Carrageenan"
+    ],
+    "risk_level": "YELLOW",
+    "banned_in": [],
+    "health_concerns": "Linked to digestive inflammation and colon cancer."
+  },
+  {
+    "id": "E321",
+    "display_name": "BHT (Butylated Hydroxytoluene)",
+    "aliases": [
+      "E321 - Butylated hydroxytoluene"
+    ],
+    "risk_level": "RED",
+    "banned_in": [
+      "EU (Restricted)",
+      "Japan"
+    ],
+    "health_concerns": "Linked to cancer in animal studies."
+  },
+  {
+    "id": "E129",
+    "display_name": "Allura Red AC (Red 40)",
+    "aliases": [
+      "E129 - Allura red"
+    ],
+    "risk_level": "ORANGE",
+    "banned_in": [
+      "Denmark",
+      "Belgium",
+      "France",
+      "Switzerland"
+    ],
+    "health_concerns": "Hyperactivity. Lymphoma risk in mice."
+  },
+  {
+    "id": "E950",
+    "display_name": "Acesulfame K",
+    "aliases": [
+      "E950 - Acesulfame k"
+    ],
+    "risk_level": "YELLOW",
+    "banned_in": [],
+    "health_concerns": "Contains methylene chloride (carcinogen) residues from manufacturing."
+  },
+  {
+    "id": "E250",
+    "display_name": "Sodium Nitrite",
+    "aliases": [
+      "E250 - Sodium nitrite"
+    ],
+    "risk_level": "ORANGE",
+    "banned_in": [],
+    "health_concerns": "Forms nitrosamines (Carcinogen) when cooked at high heat (bacon/sausage)."
+  },
+  {
+    "id": "E110",
+    "display_name": "Sunset Yellow FCF (Yellow 6)",
+    "aliases": [
+      "E110 - Sunset yellow FCF"
+    ],
+    "risk_level": "ORANGE",
+    "banned_in": [
+      "Norway",
+      "Finland"
+    ],
+    "health_concerns": "Hyperactivity. Kidney tumors in animals."
+  },
+  {
+    "id": "E104",
+    "display_name": "Quinoline Yellow",
+    "aliases": [
+      "E104 - Quinoline yellow"
+    ],
+    "risk_level": "ORANGE",
+    "banned_in": [
+      "USA",
+      "Norway",
+      "Australia"
+    ],
+    "health_concerns": "Hyperactivity, skin rashes. Banned in US."
+  },
+  {
+    "id": "E102",
+    "display_name": "Tartrazine (Yellow 5)",
+    "aliases": [
+      "E102 - Tartrazine"
+    ],
+    "risk_level": "ORANGE",
+    "banned_in": [
+      "Norway",
+      "Austria"
+    ],
+    "health_concerns": "Hyperactivity in children (Southampton Six). Asthma risk."
+  },
+  {
+    "id": "E216",
+    "display_name": "Propylparaben",
+    "aliases": [
+      "E216 - Propyl para-hydroxybenzoate"
+    ],
+    "risk_level": "RED",
+    "banned_in": [
+      "France",
+      "Australia"
+    ],
+    "health_concerns": "Endocrine disruptor. Affects reproductive health."
+  },
+  {
+    "id": "E133",
+    "display_name": "Brilliant Blue FCF",
+    "aliases": [
+      "E133 - Brilliant blue FCF"
+    ],
+    "risk_level": "YELLOW",
+    "banned_in": [
+      "Belgium",
+      "France",
+      "Switzerland"
+    ],
+    "health_concerns": "Chromosomal damage suspect."
+  },
+  {
+    "id": "E924B",
+    "display_name": "Calcium Bromate",
+    "aliases": [
+      "E924b - Calcium bromate"
+    ],
+    "risk_level": "RED",
+    "banned_in": [
+      "EU",
+      "China",
+      "Canada"
+    ],
+    "health_concerns": "Carcinogen. Similar to Potassium Bromate."
+  },
+  {
+    "id": "E319",
+    "display_name": "TBHQ (Tertiary Butylhydroquinone)",
+    "aliases": [
+      "E319 - Tertiary-butylhydroquinone (tbhq)"
+    ],
+    "risk_level": "ORANGE",
+    "banned_in": [
+      "Japan",
+      "EU (Restricted)"
+    ],
+    "health_concerns": "Vision disturbances, DNA damage."
+  },
+  {
+    "id": "E251",
+    "display_name": "Sodium Nitrate",
+    "aliases": [
+      "E251 - Sodium nitrate"
+    ],
+    "risk_level": "ORANGE",
+    "banned_in": [],
+    "health_concerns": "Forms nitrosamines. Disrupts oxygen transport in blood."
+  }
+]

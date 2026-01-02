@@ -28,16 +28,16 @@ class FoodLogEntry {
 
   factory FoodLogEntry.fromJson(Map<String, dynamic> json) {
     return FoodLogEntry(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      quantity: json['quantity'] as int? ?? 1,
+      id: json['id'] as String? ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      name: json['name'] as String? ?? 'Unknown',
+      quantity: (json['quantity'] as num?)?.toInt() ?? 1,
       unit: json['unit'] as String? ?? 'serving',
       calories: (json['calories'] as num?)?.toInt() ?? 0,
       protein: (json['protein'] as num?)?.toDouble() ?? 0.0,
       carbs: (json['carbs'] as num?)?.toDouble() ?? 0.0,
       fat: (json['fat'] as num?)?.toDouble() ?? 0.0,
       timestamp: json['timestamp'] != null
-          ? DateTime.parse(json['timestamp'] as String)
+          ? DateTime.tryParse(json['timestamp'].toString()) ?? DateTime.now()
           : DateTime.now(),
       imageUrl: json['image_url'] as String?,
       synced: json['synced'] as bool? ?? false,

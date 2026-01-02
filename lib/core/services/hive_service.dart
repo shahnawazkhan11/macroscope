@@ -13,11 +13,13 @@ class HiveService {
   static const String dailyLogsBox = 'daily_logs';
   static const String userSettingsBox = 'user_settings';
   static const String syncQueueBox = 'sync_queue';
+  static const String customRecipesBox = 'custom_recipes';
 
   // Box instances
   static late Box<Map> _dailyLogs;
   static late Box<Map> _userSettings;
   static late Box<Map> _syncQueue;
+  static late Box<Map> _customRecipes;
 
   /// Initialize Hive and open all boxes
   static Future<void> init() async {
@@ -25,6 +27,7 @@ class HiveService {
     _dailyLogs = await Hive.openBox<Map>(dailyLogsBox);
     _userSettings = await Hive.openBox<Map>(userSettingsBox);
     _syncQueue = await Hive.openBox<Map>(syncQueueBox);
+    _customRecipes = await Hive.openBox<Map>(customRecipesBox);
   }
 
   // ==================== Daily Logs ====================
@@ -162,6 +165,72 @@ class HiveService {
     }
   }
 
+  // ==================== Custom Recipes ====================
+
+  /// Get all custom recipes
+  static List<Map> getAllRecipes() {
+    return _customRecipes.values.toList();
+  }
+
+  /// Get a recipe by name (case-insensitive)
+  static Map<String, dynamic>? getRecipeByName(String name) {
+    final lowerName = name.toLowerCase().trim();
+    for (final recipe in _customRecipes.values) {
+      final recipeName = (recipe['name'] as String?)?.toLowerCase().trim() ?? '';
+      if (recipeName == lowerName) {
+        return Map<String, dynamic>.from(recipe);
+      }
+    }
+    return null;
+  }
+
+  /// Search recipes by partial name match (case-insensitive, fuzzy)
+  static List<Map<String, dynamic>> searchRecipes(String query) {
+    if (query.isEmpty) return [];
+    
+    final lowerQuery = query.toLowerCase().trim();
+    final results = <Map<String, dynamic>>[];
+    
+    for (final recipe in _customRecipes.values) {
+      final recipeName = (recipe['name'] as String?)?.toLowerCase().trim() ?? '';
+      // Check if recipe name contains query or query contains recipe name
+      if (recipeName.contains(lowerQuery) || lowerQuery.contains(recipeName)) {
+        results.add(Map<String, dynamic>.from(recipe));
+      }
+    }
+    
+    return results;
+  }
+
+  /// Add or update a custom recipe
+  static Future<void> saveRecipe(Map<String, dynamic> recipeData) async {
+    final name = recipeData['name'] as String? ?? '';
+    final id = name.toLowerCase().trim().replaceAll(RegExp(r'[^a-z0-9]'), '_');
+    
+    final recipe = {
+      'id': id,
+      'name': name,
+      'calories': recipeData['calories'] ?? 0,
+      'protein': recipeData['protein'] ?? 0.0,
+      'carbs': recipeData['carbs'] ?? 0.0,
+      'fat': recipeData['fat'] ?? 0.0,
+      'created_at': recipeData['created_at'] ?? DateTime.now().toIso8601String(),
+      'source': recipeData['source'] ?? 'manual', // 'manual' or 'scanned'
+    };
+    
+    await _customRecipes.put(id, recipe);
+  }
+
+  /// Delete a custom recipe
+  static Future<void> deleteRecipe(String id) async {
+    await _customRecipes.delete(id);
+  }
+
+  /// Check if a recipe exists by name
+  static bool recipeExists(String name) {
+    return getRecipeByName(name) != null;
+  }
+
   // ==================== Helpers ====================
 
   /// Convert date to key format (YYYY-MM-DD)
@@ -177,5 +246,6 @@ class HiveService {
     await _dailyLogs.clear();
     await _userSettings.clear();
     await _syncQueue.clear();
+    await _customRecipes.clear();
   }
 }

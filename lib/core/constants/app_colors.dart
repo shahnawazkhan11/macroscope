@@ -49,4 +49,8 @@ class AppColors {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
+  
+  // Aliases for convenience
+  static const Color error = danger;
+  static const Color warning = Color(0xFFFFAB00); // Amber - Warnings
 }

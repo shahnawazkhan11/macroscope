@@ -103,14 +103,23 @@ Extract food entities from the text. Return a JSON list ONLY (no markdown).
 
 JSON Structure:
 [
-  { "item": "egg", "quantity": 4, "estimated_unit": "whole", "standard_macros": { "cals": 70, "prot": 6, "carbs": 0.5, "fat": 5 } },
-  { "item": "bread", "quantity": 1, "estimated_unit": "slice", "standard_macros": { "cals": 80, "prot": 3, "carbs": 15, "fat": 1 } }
+  { "item": "egg", "quantity": 1, "estimated_unit": "whole", "standard_macros": { "cals": 70, "prot": 6, "carbs": 0.5, "fat": 5 } }
 ]
 
-Rules:
-- Use standard nutritional values per unit
-- Estimate reasonable portions if not specified
-- Return ONLY valid JSON array, no markdown formatting, no explanation text
+CRITICAL RULES (MUST FOLLOW):
+1. "standard_macros" contains values PER SERVING or PER UNIT, NOT multiplied by quantity
+2. NEVER return protein > 50g per serving (impossible for any food)
+3. NEVER return calories > 900 per serving
+4. For "100g chicken breast": quantity=1, unit="100g", macros={cals:165, prot:31, carbs:0, fat:3.6}
+5. For "4 eggs": quantity=4, unit="whole", macros={cals:70, prot:6, carbs:0.5, fat:5} (per egg, NOT multiplied)
+
+Reference values (per 100g or per unit):
+- Chicken breast (100g): 165 cal, 31g protein, 0g carbs, 3.6g fat
+- Egg (1 whole): 70 cal, 6g protein, 0.5g carbs, 5g fat
+- Rice cooked (100g): 130 cal, 2.7g protein, 28g carbs, 0.3g fat
+- Beef (100g): 250 cal, 26g protein, 0g carbs, 15g fat
+
+Return ONLY valid JSON array, no markdown.
 ''';
 
   /// Parse natural language food input
