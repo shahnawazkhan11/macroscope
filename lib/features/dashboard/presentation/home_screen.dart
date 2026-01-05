@@ -9,6 +9,7 @@ import '../../../core/utils/date_formatters.dart';
 import '../../../core/services/hive_service.dart';
 import '../../auth/controllers/auth_controller.dart';
 import '../../scanner/presentation/camera_screen.dart';
+import '../../scanner/presentation/ingredient_scanner_screen.dart';
 import '../providers/daily_progress_provider.dart';
 import '../widgets/progress_rings.dart';
 import '../widgets/nlp_input_widget.dart';
@@ -342,7 +343,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     },
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
                 Expanded(
                   child: _buildOptionCard(
                     context,
@@ -356,7 +357,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     },
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
                 Expanded(
                   child: _buildOptionCard(
                     context,
@@ -370,6 +371,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         context,
                         MaterialPageRoute(
                           builder: (context) => const CustomRecipeScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildOptionCard(
+                    context,
+                    icon: Icons.shield_outlined,
+                    label: 'Safety',
+                    subtitle: 'Check harmful',
+                    color: AppColors.danger,
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const IngredientScannerScreen(),
                         ),
                       );
                     },
@@ -410,7 +430,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
@@ -419,20 +439,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: Column(
           children: [
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: color.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, size: 28, color: color),
+              child: Icon(icon, size: 24, color: color),
             ),
-            const SizedBox(height: 12),
-            Text(label, style: AppTextStyles.labelLarge),
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: AppTextStyles.labelMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 2),
             Text(
               subtitle,
-              style: AppTextStyles.caption,
+              style: AppTextStyles.caption.copyWith(fontSize: 10),
               textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),

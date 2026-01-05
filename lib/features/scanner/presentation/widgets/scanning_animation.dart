@@ -5,7 +5,14 @@ import '../../../../core/constants/text_styles.dart';
 
 /// Scanning animation dialog shown while Gemini analyzes the image
 class ScanningAnimation extends StatefulWidget {
-  const ScanningAnimation({super.key});
+  final String? message;
+  final String? subtitle;
+  
+  const ScanningAnimation({
+    super.key,
+    this.message,
+    this.subtitle,
+  });
 
   @override
   State<ScanningAnimation> createState() => _ScanningAnimationState();
@@ -121,12 +128,12 @@ class _ScanningAnimationState extends State<ScanningAnimation>
             const SizedBox(height: 24),
             // Text
             Text(
-              'Analyzing...',
+              widget.message ?? 'Analyzing...',
               style: AppTextStyles.h4.copyWith(color: AppColors.primary),
             ),
             const SizedBox(height: 8),
             Text(
-              'Gemini is analyzing\nchemical composition...',
+              widget.subtitle ?? 'Gemini is analyzing\nchemical composition...',
               style: AppTextStyles.bodySmall,
               textAlign: TextAlign.center,
             ),

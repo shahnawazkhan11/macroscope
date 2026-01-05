@@ -24,6 +24,7 @@ dependencies:
   camera: ^0.11.1
   mobile_scanner: ^7.0.1
   image_picker: ^1.1.2
+  google_mlkit_text_recognition: ^0.14.0
   
   # AI/Gemini
   google_generative_ai: ^0.4.6
@@ -60,6 +61,7 @@ flutter:
 
   assets:
     - .env
+    - assets/harmful_ingredients.json
 
   fonts:
     - family: Poppins
