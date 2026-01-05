@@ -112,12 +112,14 @@ class RecentLogsList extends StatelessWidget {
   final List<FoodLogEntry> logs;
   final VoidCallback? onAddPressed;
   final Function(String)? onDeleteLog;
+  final Function(FoodLogEntry)? onEditLog;
 
   const RecentLogsList({
     super.key,
     required this.logs,
     this.onAddPressed,
     this.onDeleteLog,
+    this.onEditLog,
   });
 
   @override
@@ -154,6 +156,7 @@ class RecentLogsList extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 8),
           child: FoodLogCard(
             entry: log,
+            onTap: () => onEditLog?.call(log),
             onDelete: () => onDeleteLog?.call(log.id),
           ),
         )),

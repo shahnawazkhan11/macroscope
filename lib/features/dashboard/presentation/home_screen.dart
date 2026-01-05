@@ -7,6 +7,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/text_styles.dart';
 import '../../../core/utils/date_formatters.dart';
 import '../../../core/services/hive_service.dart';
+import '../../../models/food_log_entry.dart';
 import '../../auth/controllers/auth_controller.dart';
 import '../../scanner/presentation/camera_screen.dart';
 import '../../scanner/presentation/ingredient_scanner_screen.dart';
@@ -15,6 +16,7 @@ import '../widgets/progress_rings.dart';
 import '../widgets/nlp_input_widget.dart';
 import '../widgets/food_log_card.dart';
 import '../widgets/goals_settings_dialog.dart';
+import '../widgets/edit_food_log_dialog.dart';
 import 'custom_recipe_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -31,8 +33,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _confettiController = ConfettiController(duration: const Duration(seconds: 3));
-    
+    _confettiController = ConfettiController(
+      duration: const Duration(seconds: 3),
+    );
+
     // Check if confetti already played today
     final lastConfetti = HiveService.getSetting<String>('last_confetti_date');
     final today = DateTime.now().toIso8601String().substring(0, 10);
@@ -49,7 +53,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (!_hasPlayedConfettiToday && progress.proteinGoalReached) {
       _confettiController.play();
       _hasPlayedConfettiToday = true;
-      
+
       // Save that we played confetti today
       final today = DateTime.now().toIso8601String().substring(0, 10);
       HiveService.setSetting('last_confetti_date', today);
@@ -68,9 +72,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('🎉', style: TextStyle(fontSize: 64))
-                .animate()
-                .scale(begin: const Offset(0, 0), end: const Offset(1, 1), duration: 500.ms, curve: Curves.elasticOut),
+            const Text('🎉', style: TextStyle(fontSize: 64)).animate().scale(
+              begin: const Offset(0, 0),
+              end: const Offset(1, 1),
+              duration: 500.ms,
+              curve: Curves.elasticOut,
+            ),
             const SizedBox(height: 16),
             Text(
               'Protein Goal Reached!',
@@ -80,7 +87,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(height: 8),
             Text(
               'Amazing work! You\'ve hit your daily protein goal. Keep crushing it! 💪',
-              style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+              ),
               textAlign: TextAlign.center,
             ),
           ],
@@ -90,7 +99,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Thanks!',
-              style: AppTextStyles.labelLarge.copyWith(color: AppColors.primary),
+              style: AppTextStyles.labelLarge.copyWith(
+                color: AppColors.primary,
+              ),
             ),
           ),
         ],
@@ -102,9 +113,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
     final progress = ref.watch(dailyProgressProvider);
-    final userName = user?.displayName ?? 
-                     HiveService.getSetting<String>('user_name') ?? 
-                     'Friend';
+    final userName =
+        user?.displayName ??
+        HiveService.getSetting<String>('user_name') ??
+        'Friend';
 
     // Check for confetti trigger
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -123,21 +135,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   // Top Bar
                   _buildTopBar(userName),
                   const SizedBox(height: 24),
-                  
+
                   // Progress Rings
                   Center(
-                    child: ProgressRings(
-                      caloriesProgress: progress.caloriesProgress,
-                      proteinProgress: progress.proteinProgress,
-                      caloriesRemaining: progress.caloriesRemaining,
-                      proteinRemaining: progress.proteinRemaining,
-                    ),
-                  )
-                  .animate()
-                  .fadeIn(duration: 600.ms)
-                  .scale(begin: const Offset(0.8, 0.8), end: const Offset(1, 1), duration: 600.ms, curve: Curves.easeOut),
+                        child: ProgressRings(
+                          caloriesProgress: progress.caloriesProgress,
+                          proteinProgress: progress.proteinProgress,
+                          caloriesRemaining: progress.caloriesRemaining,
+                          proteinRemaining: progress.proteinRemaining,
+                        ),
+                      )
+                      .animate()
+                      .fadeIn(duration: 600.ms)
+                      .scale(
+                        begin: const Offset(0.8, 0.8),
+                        end: const Offset(1, 1),
+                        duration: 600.ms,
+                        curve: Curves.easeOut,
+                      ),
                   const SizedBox(height: 24),
-                  
+
                   // Quick Stats
                   QuickStatsRow(
                     proteinCurrent: progress.proteinConsumed,
@@ -147,7 +164,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     waterGoal: progress.waterGoal,
                   ),
                   const SizedBox(height: 32),
-                  
+
                   // NLP Input
                   NlpInputWidget(
                     onLogAdded: () {
@@ -155,7 +172,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     },
                   ),
                   const SizedBox(height: 32),
-                  
+
                   // Recent Logs
                   RecentLogsList(
                     logs: progress.todayLogs,
@@ -163,13 +180,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       await HiveService.deleteLog(id);
                       ref.read(dailyProgressProvider.notifier).refresh();
                     },
+                    onEditLog: (entry) =>
+                        _showEditFoodLogDialog(context, entry),
                   ),
                   const SizedBox(height: 80), // Space for FAB
                 ],
               ),
             ),
           ),
-          
+
           // Confetti overlay
           Align(
             alignment: Alignment.topCenter,
@@ -191,16 +210,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ],
       ),
-      
+
       // Floating Action Button
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showAddOptions(context),
-        backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add, size: 28, color: AppColors.background),
-      )
-      .animate()
-      .fadeIn(delay: 400.ms, duration: 300.ms)
-      .scale(begin: const Offset(0, 0), end: const Offset(1, 1), delay: 400.ms, duration: 300.ms, curve: Curves.elasticOut),
+      floatingActionButton:
+          FloatingActionButton(
+                onPressed: () => _showAddOptions(context),
+                backgroundColor: AppColors.primary,
+                child: const Icon(
+                  Icons.add,
+                  size: 28,
+                  color: AppColors.background,
+                ),
+              )
+              .animate()
+              .fadeIn(delay: 400.ms, duration: 300.ms)
+              .scale(
+                begin: const Offset(0, 0),
+                end: const Offset(1, 1),
+                delay: 400.ms,
+                duration: 300.ms,
+                curve: Curves.elasticOut,
+              ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
@@ -210,72 +240,66 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '${DateFormatters.getGreeting()},',
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            Text(
-              userName,
-              style: AppTextStyles.h2,
-            ),
-          ],
-        )
-        .animate()
-        .fadeIn(duration: 400.ms)
-        .slideX(begin: -0.2, end: 0, duration: 400.ms),
-        
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${DateFormatters.getGreeting()},',
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                Text(userName, style: AppTextStyles.h2),
+              ],
+            )
+            .animate()
+            .fadeIn(duration: 400.ms)
+            .slideX(begin: -0.2, end: 0, duration: 400.ms),
+
         Row(
           children: [
             // Settings button
             GestureDetector(
-              onTap: () => _showGoalsSettings(context),
-              child: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.glassBorder),
-                ),
-                child: const Icon(
-                  Icons.settings_outlined,
-                  size: 20,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            )
-            .animate()
-            .fadeIn(delay: 150.ms, duration: 400.ms)
-            .slideX(begin: 0.2, end: 0, delay: 150.ms, duration: 400.ms),
+                  onTap: () => _showGoalsSettings(context),
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.glassBorder),
+                    ),
+                    child: const Icon(
+                      Icons.settings_outlined,
+                      size: 20,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                )
+                .animate()
+                .fadeIn(delay: 150.ms, duration: 400.ms)
+                .slideX(begin: 0.2, end: 0, delay: 150.ms, duration: 400.ms),
             const SizedBox(width: 8),
             // Streak indicator
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 8,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.glassBorder),
-              ),
-              child: Row(
-                children: [
-                  const Text('🔥', style: TextStyle(fontSize: 18)),
-                  const SizedBox(width: 4),
-                  Text(
-                    '0 Days',
-                    style: AppTextStyles.labelMedium,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
                   ),
-                ],
-              ),
-            )
-            .animate()
-            .fadeIn(delay: 200.ms, duration: 400.ms)
-            .slideX(begin: 0.2, end: 0, delay: 200.ms, duration: 400.ms),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.glassBorder),
+                  ),
+                  child: Row(
+                    children: [
+                      const Text('🔥', style: TextStyle(fontSize: 18)),
+                      const SizedBox(width: 4),
+                      Text('0 Days', style: AppTextStyles.labelMedium),
+                    ],
+                  ),
+                )
+                .animate()
+                .fadeIn(delay: 200.ms, duration: 400.ms)
+                .slideX(begin: 0.2, end: 0, delay: 200.ms, duration: 400.ms),
           ],
         ),
       ],
@@ -287,6 +311,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (result == true) {
       // Settings were saved, provider already refreshed
     }
+  }
+
+  void _showEditFoodLogDialog(BuildContext context, FoodLogEntry entry) {
+    showEditFoodLogDialog(
+      context,
+      entry: entry,
+      onSave: (updatedEntry) async {
+        // Update the log entry without affecting the original recipe
+        await HiveService.updateLog(updatedEntry.id, {
+          'name': updatedEntry.name,
+          'quantity': updatedEntry.quantity,
+          'unit': updatedEntry.unit,
+          'calories': updatedEntry.calories,
+          'protein': updatedEntry.protein,
+          'carbs': updatedEntry.carbs,
+          'fat': updatedEntry.fat,
+        });
+        ref.read(dailyProgressProvider.notifier).refresh();
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('${updatedEntry.name} updated'),
+              backgroundColor: AppColors.safe,
+              behavior: SnackBarBehavior.floating,
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        }
+      },
+      onDelete: () async {
+        await HiveService.deleteLog(entry.id);
+        ref.read(dailyProgressProvider.notifier).refresh();
+      },
+    );
   }
 
   void _showAddOptions(BuildContext context) {
@@ -318,10 +377,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            Text(
-              'Add Food',
-              style: AppTextStyles.h3,
-            ),
+            Text('Add Food', style: AppTextStyles.h3),
             const SizedBox(height: 24),
             Row(
               children: [
@@ -427,45 +483,49 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     required VoidCallback onTap,
   }) {
     return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
+          onTap: onTap,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color.withOpacity(0.3)),
-        ),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: color.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, size: 24, color: color),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: color.withOpacity(0.3)),
             ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              style: AppTextStyles.labelMedium,
-              textAlign: TextAlign.center,
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: color.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, size: 24, color: color),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  label,
+                  style: AppTextStyles.labelMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: AppTextStyles.caption.copyWith(fontSize: 10),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: AppTextStyles.caption.copyWith(fontSize: 10),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
-    )
-    .animate()
-    .fadeIn(duration: 300.ms)
-    .scale(begin: const Offset(0.9, 0.9), end: const Offset(1, 1), duration: 300.ms);
+          ),
+        )
+        .animate()
+        .fadeIn(duration: 300.ms)
+        .scale(
+          begin: const Offset(0.9, 0.9),
+          end: const Offset(1, 1),
+          duration: 300.ms,
+        );
   }
 }
