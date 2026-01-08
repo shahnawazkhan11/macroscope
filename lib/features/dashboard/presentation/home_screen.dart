@@ -17,6 +17,7 @@ import '../widgets/nlp_input_widget.dart';
 import '../widgets/food_log_card.dart';
 import '../widgets/goals_settings_dialog.dart';
 import '../widgets/edit_food_log_dialog.dart';
+import '../widgets/streak_calendar_dialog.dart';
 import 'custom_recipe_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -278,28 +279,48 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 .fadeIn(delay: 150.ms, duration: 400.ms)
                 .slideX(begin: 0.2, end: 0, delay: 150.ms, duration: 400.ms),
             const SizedBox(width: 8),
-            // Streak indicator
-            Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.glassBorder),
-                  ),
-                  child: Row(
-                    children: [
-                      const Text('🔥', style: TextStyle(fontSize: 18)),
-                      const SizedBox(width: 4),
-                      Text('0 Days', style: AppTextStyles.labelMedium),
-                    ],
-                  ),
-                )
-                .animate()
-                .fadeIn(delay: 200.ms, duration: 400.ms)
-                .slideX(begin: 0.2, end: 0, delay: 200.ms, duration: 400.ms),
+            // Streak indicator - uses reactive provider
+            Consumer(
+              builder: (context, ref, child) {
+                final streakData = ref.watch(streakProvider);
+                return GestureDetector(
+                  onTap: () => showStreakCalendarDialog(context),
+                  child:
+                      Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: AppColors.glassBorder),
+                            ),
+                            child: Row(
+                              children: [
+                                const Text(
+                                  '🔥',
+                                  style: TextStyle(fontSize: 18),
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '${streakData.currentStreak} Days',
+                                  style: AppTextStyles.labelMedium,
+                                ),
+                              ],
+                            ),
+                          )
+                          .animate()
+                          .fadeIn(delay: 200.ms, duration: 400.ms)
+                          .slideX(
+                            begin: 0.2,
+                            end: 0,
+                            delay: 200.ms,
+                            duration: 400.ms,
+                          ),
+                );
+              },
+            ),
           ],
         ),
       ],

@@ -33,13 +33,16 @@ class DailyProgress {
   });
 
   /// Calories remaining
-  int get caloriesRemaining => (caloriesGoal - caloriesConsumed).clamp(0, caloriesGoal);
+  int get caloriesRemaining =>
+      (caloriesGoal - caloriesConsumed).clamp(0, caloriesGoal);
 
   /// Protein remaining
-  double get proteinRemaining => (proteinGoal - proteinConsumed).clamp(0.0, proteinGoal.toDouble());
+  double get proteinRemaining =>
+      (proteinGoal - proteinConsumed).clamp(0.0, proteinGoal.toDouble());
 
   /// Progress percentages (0.0 to 1.0)
-  double get caloriesProgress => (caloriesConsumed / caloriesGoal).clamp(0.0, 1.0);
+  double get caloriesProgress =>
+      (caloriesConsumed / caloriesGoal).clamp(0.0, 1.0);
   double get proteinProgress => (proteinConsumed / proteinGoal).clamp(0.0, 1.0);
   double get waterProgress => (waterConsumed / waterGoal).clamp(0.0, 1.0);
 
@@ -72,7 +75,7 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
   /// Listen to Hive box changes
   void _init() {
     _calculateProgress();
-    
+
     // Listen for changes in daily logs
     try {
       final box = Hive.box<Map>(HiveService.dailyLogsBox);
@@ -87,7 +90,7 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
     try {
       final settings = HiveService.getSettings();
       final todayLogsRaw = HiveService.getLogsForDate(DateTime.now());
-      
+
       // Convert to FoodLogEntry objects
       final todayLogs = todayLogsRaw.map((log) {
         return FoodLogEntry.fromJson(Map<String, dynamic>.from(log));
@@ -113,7 +116,7 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
       // Check if goals are reached (for confetti trigger)
       final previousProteinReached = state.proteinGoalReached;
       final proteinGoalReached = totalProtein >= proteinGoal;
-      
+
       state = DailyProgress(
         caloriesConsumed: totalCalories,
         caloriesGoal: caloriesGoal,
@@ -145,12 +148,90 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
 }
 
 /// Provider for daily progress
-final dailyProgressProvider = StateNotifierProvider<DailyProgressNotifier, DailyProgress>((ref) {
-  return DailyProgressNotifier();
-});
+final dailyProgressProvider =
+    StateNotifierProvider<DailyProgressNotifier, DailyProgress>((ref) {
+      return DailyProgressNotifier();
+    });
 
 /// Provider for confetti trigger
 final confettiTriggerProvider = Provider<bool>((ref) {
   final progress = ref.watch(dailyProgressProvider);
   return progress.proteinGoalReached;
+});
+
+/// Streak data class
+class StreakData {
+  final int currentStreak;
+  final Set<String> streakDays;
+
+  StreakData({required this.currentStreak, required this.streakDays});
+
+  factory StreakData.empty() => StreakData(currentStreak: 0, streakDays: {});
+}
+
+/// Streak notifier - reactive to Hive changes
+class StreakNotifier extends StateNotifier<StreakData> {
+  StreakNotifier() : super(StreakData.empty()) {
+    _init();
+  }
+
+  void _init() {
+    _calculateStreak();
+
+    // Listen for changes in daily logs
+    try {
+      final box = Hive.box<Map>(HiveService.dailyLogsBox);
+      box.listenable().addListener(_calculateStreak);
+    } catch (e) {
+      print('Error listening to Hive for streak: $e');
+    }
+  }
+
+  void _calculateStreak() {
+    final allLogs = HiveService.getAllLogs();
+    final streakDays = <String>{};
+
+    for (final log in allLogs) {
+      final dateKey = log['date_key'] as String?;
+      if (dateKey != null) {
+        streakDays.add(dateKey);
+      }
+    }
+
+    int streak = 0;
+    DateTime checkDate = DateTime.now();
+
+    String dateToKey(DateTime date) {
+      return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+    }
+
+    while (true) {
+      final dateKey = dateToKey(checkDate);
+      if (streakDays.contains(dateKey)) {
+        streak++;
+        checkDate = checkDate.subtract(const Duration(days: 1));
+      } else {
+        // If it's today and no logs yet, check from yesterday
+        if (streak == 0 &&
+            checkDate.year == DateTime.now().year &&
+            checkDate.month == DateTime.now().month &&
+            checkDate.day == DateTime.now().day) {
+          checkDate = checkDate.subtract(const Duration(days: 1));
+          continue;
+        }
+        break;
+      }
+    }
+
+    state = StreakData(currentStreak: streak, streakDays: streakDays);
+  }
+
+  void refresh() {
+    _calculateStreak();
+  }
+}
+
+/// Provider for streak data
+final streakProvider = StateNotifierProvider<StreakNotifier, StreakData>((ref) {
+  return StreakNotifier();
 });

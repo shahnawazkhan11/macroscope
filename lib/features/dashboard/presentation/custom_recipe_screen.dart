@@ -31,7 +31,9 @@ class _CustomRecipeScreenState extends ConsumerState<CustomRecipeScreen> {
     setState(() {
       _recipes = recipes.map((r) => Map<String, dynamic>.from(r)).toList();
       // Sort by name
-      _recipes.sort((a, b) => (a['name'] as String).compareTo(b['name'] as String));
+      _recipes.sort(
+        (a, b) => (a['name'] as String).compareTo(b['name'] as String),
+      );
     });
   }
 
@@ -57,9 +59,35 @@ class _CustomRecipeScreenState extends ConsumerState<CustomRecipeScreen> {
           content: Text('${recipe['name']} logged!'),
           backgroundColor: AppColors.safe,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
+    }
+  }
+
+  Future<void> _editRecipe(Map<String, dynamic> recipe) async {
+    final result = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (context) => _EditRecipeDialog(recipe: recipe),
+    );
+
+    if (result != null) {
+      await HiveService.saveRecipe(result);
+      _loadRecipes();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('"${result['name']}" updated!'),
+            backgroundColor: AppColors.safe,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      }
     }
   }
 
@@ -81,7 +109,10 @@ class _CustomRecipeScreenState extends ConsumerState<CustomRecipeScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text('Delete', style: AppTextStyles.labelMedium.copyWith(color: AppColors.error)),
+            child: Text(
+              'Delete',
+              style: AppTextStyles.labelMedium.copyWith(color: AppColors.error),
+            ),
           ),
         ],
       ),
@@ -125,8 +156,8 @@ class _CustomRecipeScreenState extends ConsumerState<CustomRecipeScreen> {
               },
             )
           : _recipes.isEmpty
-              ? _buildEmptyState()
-              : _buildRecipesList(),
+          ? _buildEmptyState()
+          : _buildRecipesList(),
     );
   }
 
@@ -138,16 +169,19 @@ class _CustomRecipeScreenState extends ConsumerState<CustomRecipeScreen> {
           const Text('🍳', style: TextStyle(fontSize: 64))
               .animate()
               .fadeIn(duration: 400.ms)
-              .scale(begin: const Offset(0.5, 0.5), end: const Offset(1, 1), duration: 400.ms),
+              .scale(
+                begin: const Offset(0.5, 0.5),
+                end: const Offset(1, 1),
+                duration: 400.ms,
+              ),
           const SizedBox(height: 16),
-          Text(
-            'No Custom Recipes Yet',
-            style: AppTextStyles.h3,
-          ),
+          Text('No Custom Recipes Yet', style: AppTextStyles.h3),
           const SizedBox(height: 8),
           Text(
             'Create recipes for your unique meals\nlike "Rice Pizza" or "Protein Shake"',
-            style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.textSecondary,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
@@ -159,7 +193,9 @@ class _CustomRecipeScreenState extends ConsumerState<CustomRecipeScreen> {
               backgroundColor: AppColors.primary,
               foregroundColor: AppColors.background,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
           ),
         ],
@@ -174,10 +210,14 @@ class _CustomRecipeScreenState extends ConsumerState<CustomRecipeScreen> {
       itemBuilder: (context, index) {
         final recipe = _recipes[index];
         return _RecipeCard(
-          recipe: recipe,
-          onTap: () => _logRecipe(recipe),
-          onDelete: () => _deleteRecipe(recipe),
-        ).animate(delay: (50 * index).ms).fadeIn(duration: 300.ms).slideX(begin: 0.1, end: 0);
+              recipe: recipe,
+              onTap: () => _logRecipe(recipe),
+              onEdit: () => _editRecipe(recipe),
+              onDelete: () => _deleteRecipe(recipe),
+            )
+            .animate(delay: (50 * index).ms)
+            .fadeIn(duration: 300.ms)
+            .slideX(begin: 0.1, end: 0);
       },
     );
   }
@@ -187,11 +227,13 @@ class _CustomRecipeScreenState extends ConsumerState<CustomRecipeScreen> {
 class _RecipeCard extends StatelessWidget {
   final Map<String, dynamic> recipe;
   final VoidCallback onTap;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   const _RecipeCard({
     required this.recipe,
     required this.onTap,
+    required this.onEdit,
     required this.onDelete,
   });
 
@@ -227,12 +269,14 @@ class _RecipeCard extends StatelessWidget {
                   ),
                   child: Icon(
                     isScanned ? Icons.qr_code_scanner : Icons.restaurant_menu,
-                    color: isScanned ? AppColors.primary : AppColors.proteinRing,
+                    color: isScanned
+                        ? AppColors.primary
+                        : AppColors.proteinRing,
                     size: 24,
                   ),
                 ),
                 const SizedBox(width: 12),
-                
+
                 // Info
                 Expanded(
                   child: Column(
@@ -247,27 +291,63 @@ class _RecipeCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          _buildMacroChip('${recipe['calories']}', 'kcal', AppColors.caloriesRing),
+                          _buildMacroChip(
+                            '${recipe['calories']}',
+                            'kcal',
+                            AppColors.caloriesRing,
+                          ),
                           const SizedBox(width: 8),
-                          _buildMacroChip('${(recipe['protein'] as num).toInt()}g', 'P', AppColors.proteinRing),
+                          _buildMacroChip(
+                            '${(recipe['protein'] as num).toInt()}g',
+                            'P',
+                            AppColors.proteinRing,
+                          ),
                           const SizedBox(width: 8),
-                          _buildMacroChip('${(recipe['carbs'] as num).toInt()}g', 'C', AppColors.safe),
+                          _buildMacroChip(
+                            '${(recipe['carbs'] as num).toInt()}g',
+                            'C',
+                            AppColors.safe,
+                          ),
                           const SizedBox(width: 8),
-                          _buildMacroChip('${(recipe['fat'] as num).toInt()}g', 'F', AppColors.warning),
+                          _buildMacroChip(
+                            '${(recipe['fat'] as num).toInt()}g',
+                            'F',
+                            AppColors.warning,
+                          ),
                         ],
                       ),
                     ],
                   ),
                 ),
-                
+
+                // Edit button
+                IconButton(
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    color: AppColors.textHint,
+                    size: 20,
+                  ),
+                  onPressed: onEdit,
+                  tooltip: 'Edit recipe',
+                ),
+
                 // Delete button
                 IconButton(
-                  icon: const Icon(Icons.delete_outline, color: AppColors.textHint, size: 20),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: AppColors.textHint,
+                    size: 20,
+                  ),
                   onPressed: onDelete,
+                  tooltip: 'Delete recipe',
                 ),
-                
+
                 // Log indicator
-                const Icon(Icons.add_circle, color: AppColors.primary, size: 28),
+                const Icon(
+                  Icons.add_circle,
+                  color: AppColors.primary,
+                  size: 28,
+                ),
               ],
             ),
           ),
@@ -279,7 +359,10 @@ class _RecipeCard extends StatelessWidget {
   Widget _buildMacroChip(String value, String label, Color color) {
     return Text(
       '$value $label',
-      style: AppTextStyles.caption.copyWith(color: color, fontWeight: FontWeight.w600),
+      style: AppTextStyles.caption.copyWith(
+        color: color,
+        fontWeight: FontWeight.w600,
+      ),
     );
   }
 }
@@ -289,10 +372,7 @@ class _CreateRecipeForm extends StatefulWidget {
   final VoidCallback onCancel;
   final VoidCallback onSaved;
 
-  const _CreateRecipeForm({
-    required this.onCancel,
-    required this.onSaved,
-  });
+  const _CreateRecipeForm({required this.onCancel, required this.onSaved});
 
   @override
   State<_CreateRecipeForm> createState() => _CreateRecipeFormState();
@@ -338,7 +418,9 @@ class _CreateRecipeFormState extends State<_CreateRecipeForm> {
             content: Text('Recipe "${_nameController.text}" saved!'),
             backgroundColor: AppColors.safe,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
         );
         widget.onSaved();
@@ -378,12 +460,13 @@ class _CreateRecipeFormState extends State<_CreateRecipeForm> {
               iconColor: AppColors.primary,
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return 'Please enter a name';
-                if (HiveService.recipeExists(v.trim())) return 'Recipe already exists';
+                if (HiveService.recipeExists(v.trim()))
+                  return 'Recipe already exists';
                 return null;
               },
             ),
             const SizedBox(height: 16),
-            
+
             // Calories field
             _buildTextField(
               controller: _caloriesController,
@@ -402,7 +485,7 @@ class _CreateRecipeFormState extends State<_CreateRecipeForm> {
               },
             ),
             const SizedBox(height: 16),
-            
+
             // Macros row
             Row(
               children: [
@@ -414,8 +497,12 @@ class _CreateRecipeFormState extends State<_CreateRecipeForm> {
                     suffix: 'g',
                     icon: Icons.fitness_center,
                     iconColor: AppColors.proteinRing,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d.]'))],
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
+                    ],
                     validator: (v) {
                       if (v == null || v.isEmpty) return 'Required';
                       if (double.tryParse(v) == null) return 'Invalid';
@@ -432,8 +519,12 @@ class _CreateRecipeFormState extends State<_CreateRecipeForm> {
                     suffix: 'g',
                     icon: Icons.grain,
                     iconColor: AppColors.safe,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d.]'))],
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
+                    ],
                     validator: (v) {
                       if (v == null || v.isEmpty) return 'Required';
                       if (double.tryParse(v) == null) return 'Invalid';
@@ -450,8 +541,12 @@ class _CreateRecipeFormState extends State<_CreateRecipeForm> {
                     suffix: 'g',
                     icon: Icons.water_drop,
                     iconColor: AppColors.warning,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d.]'))],
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
+                    ],
                     validator: (v) {
                       if (v == null || v.isEmpty) return 'Required';
                       if (double.tryParse(v) == null) return 'Invalid';
@@ -462,7 +557,7 @@ class _CreateRecipeFormState extends State<_CreateRecipeForm> {
               ],
             ),
             const SizedBox(height: 32),
-            
+
             // Buttons
             Row(
               children: [
@@ -472,7 +567,9 @@ class _CreateRecipeFormState extends State<_CreateRecipeForm> {
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       side: const BorderSide(color: AppColors.glassBorder),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                     child: Text('Cancel', style: AppTextStyles.labelLarge),
                   ),
@@ -486,16 +583,29 @@ class _CreateRecipeFormState extends State<_CreateRecipeForm> {
                       backgroundColor: AppColors.primary,
                       foregroundColor: AppColors.background,
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       elevation: 0,
                     ),
                     child: _isSaving
                         ? const SizedBox(
                             width: 20,
                             height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation<Color>(AppColors.background)),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                AppColors.background,
+                              ),
+                            ),
                           )
-                        : Text('Save Recipe', style: AppTextStyles.labelLarge.copyWith(color: AppColors.background, fontWeight: FontWeight.bold)),
+                        : Text(
+                            'Save Recipe',
+                            style: AppTextStyles.labelLarge.copyWith(
+                              color: AppColors.background,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                   ),
                 ),
               ],
@@ -520,7 +630,12 @@ class _CreateRecipeFormState extends State<_CreateRecipeForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppTextStyles.labelMedium.copyWith(color: AppColors.textSecondary)),
+        Text(
+          label,
+          style: AppTextStyles.labelMedium.copyWith(
+            color: AppColors.textSecondary,
+          ),
+        ),
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
@@ -530,10 +645,14 @@ class _CreateRecipeFormState extends State<_CreateRecipeForm> {
           validator: validator,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: AppTextStyles.bodyMedium.copyWith(color: AppColors.textHint),
+            hintStyle: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.textHint,
+            ),
             prefixIcon: Icon(icon, color: iconColor, size: 20),
             suffixText: suffix,
-            suffixStyle: AppTextStyles.labelMedium.copyWith(color: AppColors.textSecondary),
+            suffixStyle: AppTextStyles.labelMedium.copyWith(
+              color: AppColors.textSecondary,
+            ),
             filled: true,
             fillColor: AppColors.surface,
             border: OutlineInputBorder(
@@ -552,7 +671,339 @@ class _CreateRecipeFormState extends State<_CreateRecipeForm> {
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: AppColors.error),
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Edit recipe dialog
+class _EditRecipeDialog extends StatefulWidget {
+  final Map<String, dynamic> recipe;
+
+  const _EditRecipeDialog({required this.recipe});
+
+  @override
+  State<_EditRecipeDialog> createState() => _EditRecipeDialogState();
+}
+
+class _EditRecipeDialogState extends State<_EditRecipeDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late TextEditingController _nameController;
+  late TextEditingController _caloriesController;
+  late TextEditingController _proteinController;
+  late TextEditingController _carbsController;
+  late TextEditingController _fatController;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.recipe['name'] ?? '');
+    _caloriesController = TextEditingController(
+      text: '${widget.recipe['calories'] ?? 0}',
+    );
+    _proteinController = TextEditingController(
+      text: '${(widget.recipe['protein'] as num?)?.toStringAsFixed(1) ?? '0'}',
+    );
+    _carbsController = TextEditingController(
+      text: '${(widget.recipe['carbs'] as num?)?.toStringAsFixed(1) ?? '0'}',
+    );
+    _fatController = TextEditingController(
+      text: '${(widget.recipe['fat'] as num?)?.toStringAsFixed(1) ?? '0'}',
+    );
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _caloriesController.dispose();
+    _proteinController.dispose();
+    _carbsController.dispose();
+    _fatController.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    if (!_formKey.currentState!.validate()) return;
+
+    final updatedRecipe = {
+      'id': widget.recipe['id'],
+      'name': _nameController.text.trim(),
+      'calories': int.parse(_caloriesController.text),
+      'protein': double.parse(_proteinController.text),
+      'carbs': double.parse(_carbsController.text),
+      'fat': double.parse(_fatController.text),
+      'source': widget.recipe['source'] ?? 'manual',
+      'created_at': widget.recipe['created_at'],
+    };
+
+    Navigator.pop(context, updatedRecipe);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+          backgroundColor: AppColors.cardBackground,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Header
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Edit Recipe', style: AppTextStyles.h3),
+                        IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(
+                            Icons.close,
+                            color: AppColors.textSecondary,
+                          ),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Name field
+                    _buildField(
+                      controller: _nameController,
+                      label: 'Recipe Name',
+                      icon: Icons.restaurant_menu,
+                      iconColor: AppColors.primary,
+                      validator: (v) {
+                        if (v == null || v.trim().isEmpty)
+                          return 'Please enter a name';
+                        // Allow same name if it's the same recipe
+                        final existingRecipe = HiveService.getRecipeByName(
+                          v.trim(),
+                        );
+                        if (existingRecipe != null &&
+                            existingRecipe['id'] != widget.recipe['id']) {
+                          return 'Recipe already exists';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Calories
+                    _buildField(
+                      controller: _caloriesController,
+                      label: 'Calories',
+                      suffix: 'kcal',
+                      icon: Icons.local_fire_department,
+                      iconColor: AppColors.caloriesRing,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return 'Required';
+                        if (int.tryParse(v) == null) return 'Invalid';
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Macros row
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildField(
+                            controller: _proteinController,
+                            label: 'Protein',
+                            suffix: 'g',
+                            icon: Icons.fitness_center,
+                            iconColor: AppColors.proteinRing,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'[\d.]'),
+                              ),
+                            ],
+                            validator: (v) {
+                              if (v == null || v.isEmpty) return 'Required';
+                              if (double.tryParse(v) == null) return 'Invalid';
+                              return null;
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _buildField(
+                            controller: _carbsController,
+                            label: 'Carbs',
+                            suffix: 'g',
+                            icon: Icons.grain,
+                            iconColor: AppColors.safe,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'[\d.]'),
+                              ),
+                            ],
+                            validator: (v) {
+                              if (v == null || v.isEmpty) return 'Required';
+                              if (double.tryParse(v) == null) return 'Invalid';
+                              return null;
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _buildField(
+                            controller: _fatController,
+                            label: 'Fat',
+                            suffix: 'g',
+                            icon: Icons.water_drop,
+                            iconColor: AppColors.warning,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'[\d.]'),
+                              ),
+                            ],
+                            validator: (v) {
+                              if (v == null || v.isEmpty) return 'Required';
+                              if (double.tryParse(v) == null) return 'Invalid';
+                              return null;
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+
+                    // Buttons
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(context),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              side: const BorderSide(
+                                color: AppColors.glassBorder,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              'Cancel',
+                              style: AppTextStyles.labelMedium,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          flex: 2,
+                          child: ElevatedButton(
+                            onPressed: _save,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: AppColors.background,
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              'Save Changes',
+                              style: AppTextStyles.labelLarge.copyWith(
+                                color: AppColors.background,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        )
+        .animate()
+        .fadeIn(duration: 200.ms)
+        .scale(
+          begin: const Offset(0.95, 0.95),
+          end: const Offset(1, 1),
+          duration: 200.ms,
+          curve: Curves.easeOut,
+        );
+  }
+
+  Widget _buildField({
+    required TextEditingController controller,
+    required String label,
+    String? suffix,
+    required IconData icon,
+    required Color iconColor,
+    TextInputType? keyboardType,
+    List<TextInputFormatter>? inputFormatters,
+    String? Function(String?)? validator,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 6),
+        TextFormField(
+          controller: controller,
+          keyboardType: keyboardType,
+          inputFormatters: inputFormatters,
+          style: AppTextStyles.bodyMedium,
+          validator: validator,
+          decoration: InputDecoration(
+            prefixIcon: Icon(icon, color: iconColor, size: 18),
+            suffixText: suffix,
+            suffixStyle: AppTextStyles.caption,
+            filled: true,
+            fillColor: AppColors.surface,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: AppColors.glassBorder),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: AppColors.glassBorder),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: AppColors.primary),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: AppColors.error),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 10,
+            ),
+            isDense: true,
           ),
         ),
       ],
