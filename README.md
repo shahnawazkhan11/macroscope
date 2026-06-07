@@ -23,7 +23,7 @@ MacroScope is a Flutter nutrition tracker that combines AI-powered food logging 
 - Offline ingredient checker powered by ML Kit OCR
 - Cross-references ingredients against a bundled database of harmful additives
 - Region-aware flags (USA, UK, EU, India) for banned or restricted substances
-- Halal compliance checks
+
 
 ### Auth & Sync
 - Firebase Authentication (email/password)
